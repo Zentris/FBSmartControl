@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FRITZ!Box Smart-Home {{ version }}</title>
+<link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}?v={{ version }}">
+<script>
+  try { document.documentElement.dataset.theme = localStorage.getItem('fbsmart.theme') || 'light';
+        document.documentElement.style.fontSize = (localStorage.getItem('fbsmart.scale') || 125) + '%'; } catch (e) {}
+</script>
+</head>
+<body>
+<header class="kopf">
+  <h1 class="titel">FRITZ!Box Smart-Home <span class="version">v{{ version }}</span></h1>
+  <div class="leiste">
+    <nav class="tabs" role="tablist">
+      <button id="tab-devices" class="tab active" role="tab" data-page="devices">Geräte</button>
+      <button id="tab-watch" class="tab" role="tab" data-page="watch">Überwachung</button>
+      <button id="tab-settings" class="tab" role="tab" data-page="settings">Einstellungen</button>
+    </nav>
+    <div class="tools">
+      <label for="theme" class="muted">Design</label>
+      <select id="theme">
+        <option value="light">Hell</option>
+        <option value="dark">Dunkel</option>
+        <option value="system">System</option>
+      </select>
+      <button id="smaller" title="Schrift kleiner">A-</button>
+      <button id="scale" class="flat" title="Klick: Standard (125 %)">125 %</button>
+      <button id="bigger" title="Schrift größer">A+</button>
+      <form method="post" action="/logout"><button type="submit" title="Abmelden">Abmelden</button></form>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- Seite: Geräte -->
+  <section id="page-devices" class="page two">
+    <aside class="side">
+      <div class="row">
+        <button id="reload">Neu laden</button>
+        <label class="check"><input type="checkbox" id="auto" checked> automatisch alle</label>
+        <input type="number" id="auto-secs" min="5" max="3600" value="30" class="num"> s
+        <span id="spin" class="spin" hidden></span>
+      </div>
+      <input id="filter" type="search" placeholder="Suchen (Name, Produkt, AIN) …">
+      <label class="check"><input type="checkbox" id="only-problems"><span>Nur Probleme (<span id="problem-count">0</span>)</span></label>
+      <hr>
+      <div id="list" class="list" role="listbox"></div>
+    </aside>
+    <article class="detail" id="detail"><p class="muted center">Gerät in der Liste auswählen, um die Daten anzuzeigen.</p></article>
+  </section>
+
+  <!-- Seite: Überwachung -->
+  <section id="page-watch" class="page two" hidden>
+    <aside class="side">
+      <h2>Überwachung</h2>
+      <p id="svc-state" class="stat"></p>
+      <div class="field">
+        <label for="w-interval">Abfrageintervall</label>
+        <span><input type="number" id="w-interval" class="num" min="10" max="3600"> s <span class="muted" id="w-interval-h"></span></span>
+      </div>
+      <div class="field">
+        <label for="w-confirm">Verlust melden nach</label>
+        <span><input type="number" id="w-confirm" class="num" min="1" max="20"> Fehlabfrage(n)</span>
+      </div>
+      <p class="muted small">1 = sofort melden. Höhere Werte unterdrücken kurze Aussetzer.</p>
+      <h3>Zu überwachende Geräte</h3>
+      <div id="w-devices" class="checks"></div>
+      <div class="row">
+        <button id="w-save" class="primary" disabled>Speichern</button>
+        <button id="w-discard" disabled>Verwerfen</button>
+        <span id="w-msg" class="stat"></span>
+      </div>
+      <p class="muted small">Der Dienst übernimmt Änderungen sofort. Die FRITZ!Box-Zugangsdaten stehen in der <code>.env</code> auf dem Server, die Benachrichtigung wird unter „Einstellungen“ eingerichtet.</p>
+    </aside>
+    <article class="detail">
+      <h2>Aktueller Zustand</h2>
+      <div id="w-state"></div>
+      <hr>
+      <div class="row between">
+        <h2>Ereignisse <span class="muted small" id="w-count"></span></h2>
+        <label class="check"><input type="checkbox" id="w-only-warn"> nur Warnungen und Fehler</label>
+      </div>
+      <div id="w-events" class="events"></div>
+    </article>
+  </section>
+
+  <!-- Seite: Einstellungen -->
+  <section id="page-settings" class="page two" hidden>
+    <aside class="side">
+      <h2>Einstellungen</h2>
+      <h3>Benachrichtigung</h3>
+      <div class="field">
+        <label for="s-prio-alert">ntfy: Priorität bei Ausfall</label>
+        <select id="s-prio-alert"></select>
+      </div>
+      <div class="field">
+        <label for="s-prio-ok">ntfy: Priorität bei Wiederkehr</label>
+        <select id="s-prio-ok"></select>
+      </div>
+      <label class="check"><input type="checkbox" id="s-wa-only"> WhatsApp nur bei Ausfällen (nicht bei Wiederkehr)</label>
+      <div class="row">
+        <button id="s-save" class="primary" disabled>Speichern</button>
+        <button id="s-discard" disabled>Verwerfen</button>
+      </div>
+      <div class="row">
+        <button id="s-test" disabled>Testmeldung senden</button>
+      </div>
+      <p id="s-msg" class="stat"></p>
+      <p class="muted small">Gespeichert wird auf dem Server in <code>data/notify.json</code> und gilt sofort. Die Testmeldung geht an alle <em>gespeicherten</em> Konten. WhatsApp kennt keine Prioritäten. Passwörter, Token und API-Keys werden nie angezeigt; ein leeres Feld behält den gespeicherten Wert.</p>
+    </aside>
+    <article class="detail">
+      <div class="row between"><h2>ntfy-Konten</h2><button id="s-add-ntfy">+ ntfy-Konto</button></div>
+      <div id="s-ntfy" class="accs"></div>
+      <hr>
+      <div class="row between"><h2>WhatsApp-Konten</h2><button id="s-add-wa">+ WhatsApp-Empfänger</button></div>
+      <div id="s-wa" class="accs"></div>
+      <p class="muted small">WAHA = eigenes Gateway im Heimnetz (inoffiziell, besser eigene Nummer verwenden). CallMeBot = Internetdienst, sendet nur an die eigene, dort freigeschaltete Nummer.</p>
+    </article>
+  </section>
+</main>
+
+<footer class="fuss">
+  <span id="conn" class="stat"></span>
+  <span class="sep"></span>
+  <span id="mon" class="stat"></span>
+  <span class="grow"></span>
+  <span class="muted" id="updated"></span>
+</footer>
+<script src="{{ url_for('static', filename='app.js') }}?v={{ version }}"></script>
+</body>
+</html>

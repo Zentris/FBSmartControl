@@ -1,0 +1,19 @@
+# Vorlage für lokale Anpassungen: kopieren nach docker-compose.override.yml (wird nie überschrieben).
+# Docker Compose liest die Datei automatisch mit.
+#services:
+#  fbsmart:
+#    # Nur im Heimnetz-Interface lauschen statt auf allen:
+#    ports: !override
+#      - "192.168.1.10:9999:9999"
+#    # Anbindung an ein vorhandenes Docker-Netzwerk (z. B. Nginx Proxy Manager):
+#    networks: [proxy]
+#    # FRITZ!Box unter einem Namen erreichen, den der Container nicht auflösen kann:
+#    extra_hosts:
+#      - "fritz.box:192.168.178.1"
+#    # Ohne journald (Docker-Standardlog mit Rotation):
+#    # logging: !override
+#    #   driver: json-file
+#    #   options: { max-size: "1m", max-file: "4" }
+#networks:
+#  proxy:
+#    external: true

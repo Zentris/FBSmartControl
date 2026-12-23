@@ -1,0 +1,22 @@
+# fbsmart – gehört dem Projekt und wird bei Updates überschrieben.
+# Lokale Anpassungen (Port, Netzwerk, Labels …) nur in docker-compose.override.yml.
+services:
+  fbsmart:
+    build: .
+    image: fbsmart:local
+    container_name: fbsmart
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      TZ: ${TZ:-Europe/Berlin}
+      FBSMART_PORT: "9999"          # Port im Container; nach außen: FBSMART_HOST_PORT
+    # Dateien im Datenordner gehören dem Benutzer, der die Anwendung installiert hat
+    user: "${FBSMART_UID:-1000}:${FBSMART_GID:-1000}"
+    ports:
+      - "${FBSMART_HOST_PORT:-9999}:9999"
+    volumes:
+      - ./data:/data
+    logging:
+      driver: journald
+      options:
+        tag: fbsmart

@@ -1,0 +1,28 @@
+package/
+
+
+# Temporäre Dateien
+*.tmp
+*.log
+*.bak
+*~
+
+# Betriebssystem
+.DS_Store
+Thumbs.db
+
+# Entwicklungsumgebungen
+.vscode/
+.idea/
+
+# Python
+__pycache__/
+*.pyc
+venv/
+.env
+
+# Geheimnisse
+secrets.yaml
+*.key
+*.pem
+

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ name }} – Anmeldung</title>
+<link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}?v={{ version }}">
+<script>
+  try { var t = localStorage.getItem('fbsmart.theme') || 'light'; document.documentElement.dataset.theme = t;
+        document.documentElement.style.fontSize = (localStorage.getItem('fbsmart.scale') || 125) + '%'; } catch (e) {}
+</script>
+</head>
+<body class="login-body">
+<main class="login-box">
+  <h1 class="titel">FRITZ!Box Smart-Home <span class="version">v{{ version }}</span></h1>
+  <p class="muted">Anmeldung mit den Zugangsdaten der FRITZ!Box</p>
+  <form method="post" autocomplete="on">
+    <label for="username">Benutzer</label>
+    <input id="username" name="username" type="text" autocomplete="username" autofocus required>
+    <label for="password">Passwort</label>
+    <input id="password" name="password" type="password" autocomplete="current-password" required>
+    {% if error %}<p class="err" role="alert">{{ error }}</p>{% endif %}
+    {% if not configured %}<p class="err">Auf dem Server sind FB_USER und FB_PASSWORD nicht gesetzt.</p>{% endif %}
+    <button type="submit" class="primary">Anmelden</button>
+  </form>
+</main>
+</body>
+</html>
