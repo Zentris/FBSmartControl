@@ -1,4 +1,5 @@
-# fbsmart – FRITZ!Box Smart-Home DECT Geräteüberwachung im Browser, mit Überwachung auf Kontaktverlust und WhatsUp/ntfy-Meldung
+# fbsmart
+## FRITZ!Box Smart-Home DECT Geräteüberwachung im Browser, mit Überwachung auf Kontaktverlust und WhatsUp/ntfy-Meldung
 
 Docker-Container für einen Server ohne Bildschirm. Zeigt die Smart-Home-Geräte der FRITZ!Box (z. B. FRITZ!Smart Thermo 301) im Browser und überwacht ausgewählte DECT-Geräte auf Kontaktverlust. Die Weboberfläche läuft auf **Port 9999**.
 
